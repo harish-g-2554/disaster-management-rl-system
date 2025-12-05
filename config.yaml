@@ -1,0 +1,281 @@
+# Global Configuration
+project_name: "Intelligent Disaster Resource Allocation System"
+version: "1.0.0"
+random_seed: 42
+
+# Training Configuration
+training:
+  algorithm: "ppo"  # Options: ppo, dqn, a3c
+  total_timesteps: 1000000
+  learning_rate: 0.0003
+  batch_size: 64
+  n_steps: 2048
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  use_cuda: true
+  num_workers: 4
+  checkpoint_freq: 10000
+  eval_freq: 5000
+  save_best_only: true
+  early_stopping_patience: 50
+
+# Environment Configuration
+environment:
+  map_size: [100, 100]  # Width x Height in grid cells
+  cell_size_meters: 50  # Real-world size of each cell
+  num_resources:
+    ambulances: 10
+    fire_trucks: 8
+    police_units: 12
+    medical_supplies: 50
+    rescue_teams: 15
+  max_casualties: 500
+  time_limit: 1000  # Simulation steps
+  disaster_spread_rate: 0.05
+  rescue_effectiveness: 0.8
+  resource_capacity:
+    ambulance: 2  # Casualties per trip
+    fire_truck: 1  # Fire zones handled
+    rescue_team: 5  # People rescued per timestep
+  
+# Disaster Scenarios
+scenarios:
+  earthquake:
+    enabled: true
+    magnitude_range: [5.0, 8.0]
+    aftershock_probability: 0.3
+    building_collapse_rate: 0.4
+    epicenter_random: true
+    
+  flood:
+    enabled: true
+    water_level_range: [0.5, 5.0]  # Meters
+    spread_rate: 0.08
+    drainage_rate: 0.02
+    terrain_based: true
+    
+  fire:
+    enabled: true
+    ignition_points: [1, 5]
+    wind_speed_range: [0, 30]  # km/h
+    wind_direction_random: true
+    spread_probability: 0.6
+    extinguish_rate: 0.3
+    
+  pandemic:
+    enabled: true
+    infection_rate: 0.10        # Reduced from 0.15 (spreads slower)
+    recovery_rate: 0.08         # Increased from 0.05 (people recover faster)
+    mortality_rate: 0.01        # Reduced from 0.02 (fewer deaths)
+    incubation_period: 5
+    initial_infected: 5         # Reduced from 10 (starts smaller)
+
+# Reward Configuration
+rewards:
+  casualty_saved: 100.0
+  casualty_lost: -50.0          # Reduced from -200 to -50 (still penalizes but less harsh)
+  resource_efficiency: 10.0
+  response_time_penalty: -1.0
+  idle_resource_penalty: -0.5
+  safe_evacuation: 50.0
+  disaster_contained: 1000.0    # Increased from 500 to encourage full containment
+  step_penalty: -0.1
+
+# Multi-Objective Weights
+objectives:
+  minimize_casualties: 0.6
+  minimize_response_time: 0.2
+  maximize_efficiency: 0.2
+
+# Neural Network Architecture
+network:
+  policy_network:
+    hidden_layers: [256, 256, 128]
+    activation: "relu"
+    use_attention: true
+    attention_heads: 4
+    dropout_rate: 0.1
+    
+  value_network:
+    hidden_layers: [256, 128]
+    activation: "relu"
+    dropout_rate: 0.1
+    
+  feature_extraction:
+    use_cnn: true
+    conv_filters: [32, 64, 64]
+    conv_kernels: [8, 4, 3]
+    conv_strides: [4, 2, 1]
+
+# Prediction Models
+prediction:
+  casualty_forecasting:
+    enabled: true
+    model: "lstm"
+    sequence_length: 10
+    hidden_size: 128
+    num_layers: 2
+    
+  spread_prediction:
+    enabled: true
+    model: "gnn"  # Graph Neural Network
+    num_layers: 3
+    
+  demand_prediction:
+    enabled: true
+    model: "transformer"
+    num_heads: 8
+
+# Evacuation Planning
+evacuation:
+  enabled: true
+  safe_zones: 5
+  max_capacity_per_zone: 200
+  path_finding_algorithm: "a_star"  # Options: a_star, dijkstra, floyd_warshall
+  dynamic_obstacles: true
+  traffic_simulation: true
+
+# Uncertainty Modeling
+uncertainty:
+  enabled: true
+  method: "monte_carlo_dropout"  # Options: monte_carlo_dropout, ensemble, bayesian
+  num_samples: 30
+  confidence_threshold: 0.8
+
+# Transfer Learning
+transfer_learning:
+  enabled: true
+  source_scenario: "earthquake"
+  fine_tune_layers: 2
+  freeze_encoder: false
+
+# Visualization
+visualization:
+  update_frequency: 10  # Steps between updates
+  plot_training_metrics: true
+  save_videos: true
+  video_fps: 10
+  heatmap_resolution: 100
+  animation_duration: 5  # Seconds per episode
+  colormap: "viridis"
+
+# Dashboard Configuration
+dashboard:
+  host: "0.0.0.0"
+  port: 5000
+  debug: true
+  auto_reload: true
+  websocket_enabled: true
+  max_connections: 100
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  save_logs: true
+  log_dir: "logs"
+  tensorboard: true
+  wandb: true
+  wandb_project: "disaster-rl"
+  console_output: true
+
+# Benchmarking
+benchmarking:
+  baseline_algorithms:
+    - "random"
+    - "greedy"
+    - "nearest_neighbor"
+    - "rule_based"
+  num_runs: 50
+  statistical_tests:
+    - "t_test"
+    - "wilcoxon"
+    - "mann_whitney"
+  significance_level: 0.05
+
+# Model Saving
+model_saving:
+  save_dir: "models"
+  save_format: "zip"  # Options: zip, pkl
+  save_replay_buffer: true
+  compression: true
+
+# Evaluation
+evaluation:
+  num_episodes: 100
+  deterministic: true
+  record_video: true
+  generate_report: true
+  metrics:
+    - "total_casualties"
+    - "response_time"
+    - "resource_utilization"
+    - "area_covered"
+    - "evacuation_success_rate"
+    - "disaster_containment_time"
+
+# Advanced Features
+advanced:
+  # Multi-agent coordination
+  multi_agent:
+    enabled: true
+    num_agents: 3
+    communication: true
+    shared_reward: false
+    
+  # Hierarchical RL
+  hierarchical:
+    enabled: true
+    levels: 2
+    high_level_actions: ["allocate_region", "prioritize_sector"]
+    low_level_actions: ["dispatch_unit", "move_resource"]
+    
+  # Curriculum Learning
+  curriculum:
+    enabled: true
+    start_difficulty: 0.3
+    max_difficulty: 1.0
+    increase_rate: 0.1
+    
+  # Imitation Learning
+  imitation:
+    enabled: false
+    expert_data_path: "data/expert_demonstrations"
+    pretrain_steps: 10000
+    
+  # Inverse RL
+  inverse_rl:
+    enabled: false
+    reward_function_learning: true
+
+# Data Collection
+data:
+  collect_trajectories: true
+  save_frequency: 1000
+  trajectory_format: "pickle"
+  include_observations: true
+  include_actions: true
+  include_rewards: true
+  include_metadata: true
+
+# Performance Optimization
+performance:
+  use_vectorized_env: true
+  num_envs: 8
+  use_jit_compilation: true
+  mixed_precision: true
+  gradient_accumulation_steps: 1
+  prefetch_batches: true
+
+# Deployment
+deployment:
+  docker_enabled: true
+  use_gunicorn: true
+  workers: 4
+  max_requests: 1000
+  timeout: 300
+  ssl_enabled: false
